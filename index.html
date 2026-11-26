@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*,*::before,*::after{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>RA3 Contenido multimedia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: dos vistas (Resumen / Test) bajo una barra de pestañas fija; columna única de lectura ~72ch, tablas con scroll propio, test en tarjetas con marcador fijo. */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --ink:#141B24; --muted:#586374; --line:#DCE1E7;
+  --accent:#0B6F80; --accent-soft:#E1F0F2; --key:#9A6A00; --key-soft:#FBF1D9;
+  --ok:#1D7A45; --ok-soft:#E3F3E9; --bad:#B3261E; --bad-soft:#FBE7E5;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1419; --surface:#171E26; --ink:#E5E9EF; --muted:#9AA5B4; --line:#2A3440;
+  --accent:#55C2D0; --accent-soft:#163238; --key:#E2B54E; --key-soft:#332914;
+  --ok:#5CC58A; --ok-soft:#14301F; --bad:#F07167; --bad-soft:#3A1A18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1419; --surface:#171E26; --ink:#E5E9EF; --muted:#9AA5B4; --line:#2A3440;
+  --accent:#55C2D0; --accent-soft:#163238; --key:#E2B54E; --key-soft:#332914;
+  --ok:#5CC58A; --ok-soft:#14301F; --bad:#F07167; --bad-soft:#3A1A18; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:700;margin-top:.4rem}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-size:.9em}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:28px 18px;display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sub{color:var(--muted)}
+
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px}
+nav.tabs a{font-family:var(--f-display);font-weight:700;text-decoration:none;color:var(--muted);padding:12px 14px;border-bottom:3px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+main .wrap{padding-block:28px 64px}
+.view{display:flex;flex-direction:column;gap:40px}
+
+/* Resumen */
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font-size:.95rem;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:999px}
+.toc a:hover{border-color:var(--accent)}
+section.block{display:flex;flex-direction:column;gap:16px;scroll-margin-top:70px}
+.block-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.block-head .n{font-family:var(--f-mono);color:var(--accent);font-size:1rem}
+.prose{display:flex;flex-direction:column;gap:10px;max-width:72ch}
+ul.pts{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:6px}
+b,strong{font-weight:700}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.key{background:var(--key-soft);border-left:4px solid var(--key);padding:12px 16px;border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.key .lbl{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--key)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2>div{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scale{display:flex;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.scale div{flex:1 0 64px;text-align:center;padding:10px 4px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.scale div:last-child{border-right:0}
+.scale .v{font-family:var(--f-mono);font-weight:500}
+.scale .d{font-size:.75rem;color:var(--muted)}
+.scale-cap{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);gap:12px}
+
+/* Test */
+.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 48px);z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-variant-numeric:tabular-nums}
+.stats .big{font-family:var(--f-display);font-weight:800;font-size:1.5rem}
+.stats .s-ok{color:var(--ok);font-weight:700}
+.stats .s-bad{color:var(--bad);font-weight:700}
+.stats .s-mut{color:var(--muted)}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.prog .p-ok{background:var(--ok)} .prog .p-bad{background:var(--bad)} .prog .p-ans{background:var(--accent)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip,.btn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
+.btn{border-radius:6px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.sep{width:1px;height:22px;background:var(--line)}
+select{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 8px;border-radius:6px}
+.intro{color:var(--muted);max-width:72ch}
+.qs{display:flex;flex-direction:column;gap:14px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:200px}
+.q.is-ok{border-color:var(--ok)} .q.is-bad{border-color:var(--bad)}
+.q-head{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.q-num{font-family:var(--f-mono);color:var(--muted);font-size:.85rem}
+.tag{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:4px}
+.q-text{font-weight:600;font-size:1.05rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:inherit;text-align:left;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;border-radius:8px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt .l{font-family:var(--f-mono);font-weight:500;color:var(--muted);min-width:1.2em}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .l{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .l{color:var(--bad)}
+.expl{font-size:.95rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.expl b{color:var(--ink)}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.final{display:flex;justify-content:center}
+@media (max-width:560px){.sep{display:none}.bar{top:calc(env(safe-area-inset-top,0px) + 48px)}}
+@media (prefers-reduced-motion:no-preference){.opt{transition:border-color .12s,background .12s}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <span class="eyebrow">CFGS DAW · Teoría y preparación de contenido multimedia</span>
+  <h1>RA3 Contenido multimedia</h1>
+  <p class="sub">Resumen de todo el temario (licencias, imagen, audio, vídeo y fotografía) y test de 102 preguntas para practicar.</p>
+</div></header>
+
+<nav class="tabs" aria-label="Secciones"><div class="wrap">
+  <a href="#resumen" id="tab-resumen">Resumen</a>
+  <a href="#test" id="tab-test">Test · 102 preguntas</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- ================= RESUMEN ================= -->
+<div class="view" id="view-resumen">
+  <div class="toc" aria-label="Índice">
+    <a href="#resumen" data-jump="s1">1 · Licencias</a>
+    <a href="#resumen" data-jump="s2">2 · Imagen</a>
+    <a href="#resumen" data-jump="s3">3 · Audio</a>
+    <a href="#resumen" data-jump="s4">4 · Vídeo</a>
+    <a href="#resumen" data-jump="s5">5 · Fotografía</a>
+    <a href="#resumen" data-jump="s6">Chuleta de números</a>
+  </div>
+
+  <!-- 1 -->
+  <section class="block" id="s1">
+    <div class="block-head"><span class="n">01</span><h2>Propiedad intelectual, licencias y derechos de autor</h2></div>
+    <div class="prose">
+      <p>El <b>derecho de autor</b> es el conjunto de normas que regulan los derechos <b>morales</b> y <b>patrimoniales</b> que la ley concede al autor <b>por el solo hecho de crear</b> la obra. En España la norma principal es la <b>Ley de Propiedad Intelectual (LPI)</b>.</p>
+    </div>
+    <div class="grid2">
+      <div><h3>Derechos morales</h3><p><b>Inalienables e irrenunciables</b> (no se venden ni se renuncia a ellos).</p>
+        <ul class="pts"><li><b>Paternidad</b>: ser reconocido como autor.</li><li><b>Integridad</b>: que la obra no se modifique sin consentimiento.</li></ul></div>
+      <div><h3>Derechos patrimoniales</h3><p>Permiten <b>explotar económicamente</b> la obra mediante:</p>
+        <ul class="pts"><li>Reproducción</li><li>Distribución</li><li>Comunicación pública</li><li>Transformación</li></ul></div>
+    </div>
+    <div class="prose">
+      <p>Una <b>licencia</b> es un instrumento jurídico con el que el titular <b>autoriza a terceros</b> a usar su obra bajo ciertas condiciones. Tipos: <b>Creative Commons</b>, <b>dominio público</b>, <b>open source</b> y <b>privativas/propietarias</b>.</p>
+      <h3>Creative Commons</h3>
+      <p>El autor <b>mantiene el copyright</b> y cede algunos derechos al público. Se combinan <b>4 módulos</b>:</p>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>Módulo</th><th>Significado</th><th>Qué implica</th></tr>
+      <tr><td>BY</td><td>Atribución</td><td>Obligatorio citar al autor original</td></tr>
+      <tr><td>SA</td><td>ShareAlike / Compartir igual</td><td>Las obras derivadas deben llevar la misma licencia</td></tr>
+      <tr><td>NC</td><td>No comercial</td><td>Prohibido el uso con fines comerciales</td></tr>
+      <tr><td>ND</td><td>No derivadas</td><td>Prohibido modificar o crear obras derivadas</td></tr>
+    </table></div>
+    <div class="grid2">
+      <div><h3>Open source</h3><p>Fomentan el uso, la modificación y la distribución colaborativa. Ejemplos: <b>GPL</b> (GNU General Public License) y <b>MIT License</b>.</p></div>
+      <div><h3>Dominio público</h3><p>Uso libre sin restricciones de explotación. Una obra entra cuando:</p>
+        <ul class="pts"><li>Han <b>expirado los plazos</b> de protección.</li><li>El autor <b>renuncia expresamente</b> (<b>CC0</b>).</li><li><b>Nunca estuvo protegida</b>.</li></ul></div>
+      <div><h3>Privativas o propietarias</h3><p>El titular <b>retiene todos los derechos</b>; el usuario solo puede hacer lo que la licencia permite expresamente. Habitual en software comercial y bancos de imágenes de pago (<b>Getty Images, Shutterstock</b>).</p></div>
+    </div>
+    <div class="key"><span class="lbl">Para recordar</span>
+      <p>Morales = <b>P</b>aternidad + <b>I</b>ntegridad. Patrimoniales = <b>R</b>eproducción, <b>D</b>istribución, <b>C</b>omunicación pública, <b>T</b>ransformación. Publicar algo en internet <b>no</b> lo convierte en dominio público.</p></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="block" id="s2">
+    <div class="block-head"><span class="n">02</span><h2>Imagen en la web</h2></div>
+    <div class="prose">
+      <p>La imagen es el <b>recurso multimedia más usado</b> en la web. Afecta a la <b>experiencia de usuario</b>, al <b>rendimiento</b> y al <b>SEO</b>. Hay dos paradigmas: <b>mapa de bits (raster)</b> y <b>vectorial</b>.</p>
+      <h3>Raster (mapa de bits)</h3>
+      <ul class="pts">
+        <li>Cuadrícula de <b>píxeles</b>; cada píxel guarda un color.</li>
+        <li><b>Resolución</b> en <b>PPI/DPI</b>: más resolución = más detalle y más peso.</li>
+        <li><b>Profundidad de color</b> (bits por píxel): <span class="mono">8 bits</span> = 256 colores · <span class="mono">24 bits</span> = 16,7 millones (RGB) · <span class="mono">32 bits</span> = 24 + <b>canal alfa</b> (transparencia).</li>
+        <li>Al <b>ampliar</b> se pixela, porque se interpolan los píxeles existentes.</li>
+      </ul>
+      <h3>RAW: el «negativo digital»</h3>
+      <ul class="pts">
+        <li>Datos <b>tal cual los captó el sensor</b>, sin procesar ni comprimir de forma destructiva. No se puede mostrar directamente: hay que <b>revelarlo</b>.</li>
+        <li><b>Patrón Bayer</b>: cada fotodiodo capta un solo color: <b>50 % verde, 25 % rojo, 25 % azul</b>. El resto se interpola (<b>demosaico</b>).</li>
+        <li><b>12, 14 o 16 bits por canal</b> (hasta 65.536 niveles) frente a los <b>256 del JPEG</b> (8 bits).</li>
+        <li>Ventajas: <b>edición no destructiva</b> (balance de blancos, exposición y tono a posteriori) y <b>mayor rango dinámico</b>.</li>
+        <li>Inconvenientes: archivos <b>muy pesados</b>, <b>formatos propietarios</b>, <b>no se ven en navegadores</b>.</li>
+      </ul>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>Característica</th><th>RAW</th><th>JPEG</th><th>Cuándo elegirlo</th></tr>
+      <tr><td>Procesado</td><td>Ninguno, lo hace el usuario al revelar</td><td>Lo aplica la cámara (contraste, nitidez, color)</td><td>RAW si vas a retocar; JPEG si necesitas rapidez</td></tr>
+      <tr><td>Profundidad</td><td>12–16 bits/canal</td><td>8 bits/canal</td><td>RAW para degradados suaves y correcciones fuertes</td></tr>
+      <tr><td>Compresión</td><td>Sin pérdida o sin comprimir</td><td>Con pérdida</td><td>JPEG si el espacio es limitado</td></tr>
+      <tr><td>Peso</td><td>Varias veces un JPEG</td><td>Ligero</td><td>JPEG para ráfagas largas y envío rápido</td></tr>
+      <tr><td>Web</td><td>No lo muestran los navegadores</td><td>Compatible universal</td><td>Exportar a JPEG, WebP o AVIF tras revelar</td></tr>
+    </table></div>
+    <div class="prose"><h3>Pasos del revelado RAW (en orden)</h3>
+      <ol class="steps">
+        <li><b>Demosaico</b>: reconstruye el color de cada píxel.</li>
+        <li><b>Balance de blancos</b>: temperatura y matiz.</li>
+        <li><b>Exposición y tono</b>: recuperar luces y sombras, curva tonal.</li>
+        <li><b>Ruido y nitidez</b>: reducir grano y enfoque final.</li>
+        <li><b>Perfil de color</b>: conversión a <b>sRGB</b> para la web.</li>
+        <li><b>Exportación</b>: JPEG, WebP o AVIF al tamaño final.</li>
+      </ol></div>
+    <div class="tbl"><table>
+      <tr><th>Formato RAW</th><th>Fabricante</th><th>Compresión</th><th>Detalle clave</th></tr>
+      <tr><td>CR3 (antes CR2)</td><td>Canon</td><td>Con o sin pérdida</td><td>CR3 sucede a CR2</td></tr>
+      <tr><td>NEF</td><td>Nikon</td><td>Con o sin pérdida</td><td>Admite 12 o 14 bits</td></tr>
+      <tr><td>ARW</td><td>Sony</td><td>Sin pérdida o comprimido (cRAW)</td><td>Opción comprimida para ahorrar espacio</td></tr>
+      <tr><td>RAF</td><td>Fujifilm</td><td>Sin pérdida o sin comprimir</td><td>Sensor <b>X-Trans</b>, no Bayer</td></tr>
+      <tr><td>DNG</td><td>Adobe</td><td>Sin pérdida</td><td><b>Formato abierto</b>, peso moderado, base de Apple ProRAW</td></tr>
+    </table></div>
+    <div class="prose">
+      <h3>Vectorial</h3>
+      <ul class="pts">
+        <li>Definida por <b>fórmulas matemáticas</b> (puntos, líneas, curvas, polígonos). Guarda <b>instrucciones para dibujar</b>, no píxeles.</li>
+        <li><b>Escalabilidad infinita</b> sin pérdida · <b>más ligera</b> en logotipos, iconos e ilustraciones simples · <b>editabilidad total</b> de cada elemento.</li>
+      </ul>
+      <p><b>Anatomía:</b> <b>primitivas</b> (rectángulo, elipse, línea, polígono) · <b>trazado (path)</b>: nodos unidos por segmentos · <b>nodo (ancla)</b>: punto (x, y) por el que pasa el trazado · <b>manejadores</b>: controlan dirección y curvatura · <b>relleno y contorno</b> · <b>lienzo</b>: espacio matemático independiente de la resolución.</p>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>Tipo de nodo</th><th>Manejadores</th><th>Resultado</th></tr>
+      <tr><td>Esquina</td><td>Independientes</td><td>La curva puede quebrarse</td></tr>
+      <tr><td>Suave</td><td>Alineados, de <b>distinta</b> longitud</td><td>Curva continua</td></tr>
+      <tr><td>Simétrico</td><td>Alineados e <b>iguales</b></td><td>Curvatura uniforme</td></tr>
+    </table></div>
+    <div class="tbl"><table>
+      <tr><th>Formato</th><th>Tipo</th><th>Compresión</th><th>Colores</th><th>Transparencia</th><th>Animación</th><th>Peso</th></tr>
+      <tr><td>JPEG</td><td>Raster</td><td>Con pérdida, ajustable</td><td>24 bits</td><td>No</td><td>No</td><td>Muy ligero; el más eficiente en fotografía</td></tr>
+      <tr><td>PNG</td><td>Raster</td><td>Sin pérdida</td><td>PNG-8: 256 · PNG-24/32: millones</td><td>PNG-8 booleana · PNG-24 gradual</td><td>No</td><td>Más pesado que JPEG en fotos</td></tr>
+      <tr><td>GIF</td><td>Raster</td><td>Sin pérdida, limitado</td><td>Máx. 256</td><td>Booleana</td><td>Sí</td><td>Crece con los fotogramas</td></tr>
+      <tr><td>SVG</td><td>Vectorial</td><td>Sin pérdida, escala sin límite</td><td>Ilimitados</td><td>Sí, con gradientes</td><td>Sí, con CSS y JS</td><td>Muy ligero en gráficos simples</td></tr>
+      <tr><td>WebP</td><td>Raster</td><td>Con y sin pérdida, pensado para web</td><td>Millones</td><td>Canal alfa (como PNG-24)</td><td>Sí, mejor que GIF</td><td><b>25–35 %</b> más ligero que JPEG/PNG</td></tr>
+      <tr><td>AVIF</td><td>Raster</td><td>Con y sin pérdida, códec <b>AV1</b></td><td>Millones + HDR</td><td>Canal alfa eficiente</td><td>Sí, mejor que GIF y WebP</td><td><b>~50 %</b> más ligero que JPEG; soporte creciente</td></tr>
+    </table></div>
+    <div class="grid2">
+      <div><h3>Software de escritorio</h3><ul class="pts">
+        <li><b>Photoshop</b>: referencia en raster («Exportar para web»/«Exportar como»).</li>
+        <li><b>Illustrator</b>: estándar vectorial, exporta SVG.</li>
+        <li><b>GIMP</b>: alternativa <b>libre</b> a Photoshop.</li>
+        <li><b>Inkscape</b>: editor <b>vectorial</b> de código abierto.</li></ul></div>
+      <div><h3>Online, línea de comandos y servidor</h3><ul class="pts">
+        <li><b>Figma</b>: diseño de interfaces y prototipado (SVG, PNG, WebP).</li>
+        <li><b>Squoosh</b> (Google): optimiza con comparación antes/después.</li>
+        <li><b>ImageMagick</b>: línea de comandos, procesamiento <b>en masa</b>.</li>
+        <li><b>Sharp</b>: biblioteca <b>Node.js</b> para servidores.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="block" id="s3">
+    <div class="block-head"><span class="n">03</span><h2>Audio en la web</h2></div>
+    <div class="prose"><p>Se usa en fondos sonoros, podcasts, efectos de interfaz, música de vídeos y contenido accesible.</p></div>
+    <div class="tbl"><table>
+      <tr><th>Parámetro</th><th>Qué es</th><th>Valores clave</th></tr>
+      <tr><td>Frecuencia de muestreo</td><td>Muestras por segundo al digitalizar la señal analógica (Hz/kHz)</td><td><b>44.100 Hz</b> = calidad CD · <b>22.050 Hz</b> basta para voz en web</td></tr>
+      <tr><td>Profundidad de bits</td><td>Bits por cada muestra</td><td><b>16 bits</b> = CD · <b>24 bits</b> = profesional</td></tr>
+      <tr><td>Bitrate</td><td>Datos procesados por segundo (<b>kbps</b>)</td><td><b>128 kbps</b> aceptable · <b>192–320 kbps</b> alta calidad</td></tr>
+      <tr><td>Canales</td><td>Número de pistas de salida</td><td>Mono = 1 · Estéreo = 2 · Multicanal (surround)</td></tr>
+      <tr><td>Compresión</td><td>Con o sin pérdida</td><td>Lossy: MP3, AAC · Lossless: FLAC, WAV</td></tr>
+    </table></div>
+    <div class="tbl"><table>
+      <tr><th>Formato</th><th>Compresión</th><th>Calidad</th><th>Peso</th><th>Compatibilidad</th></tr>
+      <tr><td>MP3</td><td>Con pérdida</td><td>Buena a 128–320 kbps</td><td>Ligero</td><td>Universal</td></tr>
+      <tr><td>AAC</td><td>Con pérdida</td><td>Mejor que MP3 al mismo bitrate; sucesor técnico</td><td>Ligero</td><td>Universal; nativo de Apple</td></tr>
+      <tr><td>WAV</td><td>Sin compresión (PCM)</td><td>Máxima; formato fuente de referencia</td><td>Muy pesado</td><td>Amplia, pero poco usado en web</td></tr>
+      <tr><td>FLAC</td><td>Sin pérdida</td><td>Idéntica al original; <b>~50–60 % del WAV</b></td><td>Moderado</td><td>Limitada en web</td></tr>
+      <tr><td>Opus / WebM</td><td>Con pérdida</td><td>Excelente a bitrates muy bajos; <b>voz y baja latencia</b></td><td>Muy ligero</td><td>Casi universal (no Safari antiguo)</td></tr>
+    </table></div>
+    <div class="prose"><p><b>Software:</b> <b>Audacity</b> (multipista, código abierto) · <b>Adobe Audition</b> (profesional: edición, mezcla, restauración) · <b>GarageBand</b> (Apple, composición) · <b>Reaper</b> (DAW profesional de bajo coste). <b>DAW</b> = Digital Audio Workstation.</p></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="block" id="s4">
+    <div class="block-head"><span class="n">04</span><h2>Vídeo en la web</h2></div>
+    <div class="prose"><p>Es el formato de <b>mayor impacto</b> en el consumo digital. Un archivo de vídeo tiene dos partes independientes:</p></div>
+    <div class="grid2">
+      <div><h3>Contenedor (wrapper)</h3><p>El <b>formato del archivo</b>: organiza vídeo, audio, metadatos y subtítulos.</p><p class="mono">MP4 · MKV · WebM · MOV · AVI</p></div>
+      <div><h3>Códec (COdificador-DECodificador)</h3><p>El <b>algoritmo</b> que comprime y descomprime.</p><p class="mono">Vídeo: H.264 · H.265/HEVC · VP9 · AV1<br>Audio: AAC · MP3 · Opus</p></div>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>Formato / códec</th><th>Licencia</th><th>Compresión</th><th>Compatibilidad web</th></tr>
+      <tr><td>MP4 + H.264</td><td>Patentado</td><td>Buena; estándar de streaming</td><td><b>Universal</b></td></tr>
+      <tr><td>MP4 + H.265 (HEVC)</td><td>Patentado</td><td><b>40–50 %</b> más eficiente que H.264</td><td>Limitada en navegadores por patentes; buena en Apple</td></tr>
+      <tr><td>WebM + VP9</td><td><b>Libre</b></td><td>Comparable a H.265; de <b>Google</b></td><td>Casi universal; limitado en Safari</td></tr>
+      <tr><td>WebM + AV1</td><td><b>Libre</b></td><td><b>30–50 %</b> más eficiente que VP9 y H.265</td><td>Creciente; Safari desde v.16</td></tr>
+      <tr><td>MOV (QuickTime)</td><td>Patentado</td><td>Depende del códec interno</td><td>Óptimo en macOS/iOS; no recomendado en web</td></tr>
+    </table></div>
+    <div class="grid2">
+      <div><h3>Compresión</h3><ul class="pts">
+        <li><b>HandBrake</b>: código abierto con interfaz gráfica; H.264, H.265, VP9, AV1; ideal por lotes.</li>
+        <li><b>FFmpeg</b>: línea de comandos de referencia; transcodifica, recorta, filtra, automatiza.</li>
+        <li><b>Adobe Media Encoder</b>: integrado con Premiere y After Effects.</li></ul></div>
+      <div><h3>Creación y edición</h3><ul class="pts">
+        <li><b>Premiere</b>: estándar de edición.</li>
+        <li><b>DaVinci Resolve</b>: gratis (Studio de pago); edición, color, VFX y audio.</li>
+        <li><b>OBS Studio</b>: grabación y <b>streaming en directo</b>, código abierto.</li>
+        <li><b>After Effects</b>: VFX, motion graphics y animación.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="block" id="s5">
+    <div class="block-head"><span class="n">05</span><h2>Fotografía digital</h2></div>
+    <div class="prose">
+      <p>El resultado depende de tres cosas: <b>configuración de la cámara</b>, <b>encuadre</b> y <b>luz</b>.</p>
+      <h3>Recorrido de la luz</h3>
+      <p><b>Objetivo → diafragma → obturador → sensor → procesador</b> (igual en réflex, mirrorless y móvil).</p>
+      <ul class="pts">
+        <li><b>Objetivo</b>: lentes que enfocan y fijan la distancia focal.</li>
+        <li><b>Diafragma</b>: regula la <b>cantidad</b> de luz (número f).</li>
+        <li><b>Obturador</b>: controla el <b>tiempo</b> de exposición.</li>
+        <li><b>Sensor (CMOS)</b>: convierte la luz en señal eléctrica.</li>
+        <li><b>Procesador</b>: genera la imagen y la guarda en RAW o JPEG.</li>
+        <li><b>Visor y pantalla</b>: encuadre e histograma.</li>
+      </ul>
+      <h3>Triángulo de exposición</h3>
+      <p>Exposición = luz que registra el sensor. Poca luz → <b>subexpuesta</b> (oscura); demasiada → <b>sobreexpuesta</b> (luces quemadas). Se controla con <b>apertura</b>, <b>velocidad de obturación</b> e <b>ISO</b>.</p>
+      <h3>Apertura (número f)</h3>
+      <p>Es <b>contraintuitivo</b>: número pequeño (f/1.8) = abertura <b>grande</b>; número grande (f/16) = abertura <b>pequeña</b>. Cada paso de la escala deja pasar <b>la mitad de luz</b> que el anterior.</p>
+    </div>
+    <div class="scale" aria-label="Escala de aperturas">
+      <div><span class="v">f/1.4</span><span class="d">máx. luz</span></div>
+      <div><span class="v">f/2</span><span class="d">½</span></div>
+      <div><span class="v">f/2.8</span><span class="d">½</span></div>
+      <div><span class="v">f/4</span><span class="d">½</span></div>
+      <div><span class="v">f/5.6</span><span class="d">½</span></div>
+      <div><span class="v">f/8</span><span class="d">½</span></div>
+      <div><span class="v">f/11</span><span class="d">½</span></div>
+      <div><span class="v">f/16</span><span class="d">mín. luz</span></div>
+    </div>
+    <div class="scale-cap"><span>← más luz, fondo desenfocado (bokeh)</span><span>más profundidad de campo →</span></div>
+    <div class="tbl"><table>
+      <tr><th>Apertura</th><th>Luz</th><th>Profundidad de campo</th><th>Uso</th></tr>
+      <tr><td>f/1.4–f/2</td><td>Máxima</td><td>Muy reducida</td><td>Bokeh, poca luz</td></tr>
+      <tr><td>f/2.8–f/4</td><td>Alta</td><td>Reducida</td><td>Retrato</td></tr>
+      <tr><td>f/5.6–f/8</td><td>Media</td><td>Media</td><td>Equilibrio y <b>máxima nitidez del objetivo</b></td></tr>
+      <tr><td>f/11–f/16</td><td>Baja</td><td>Amplia</td><td>Paisaje</td></tr>
+      <tr><td>f/22 o más</td><td>Muy baja</td><td>Máxima</td><td>Pierde nitidez por <b>difracción</b></td></tr>
+    </table></div>
+    <div class="prose"><h3>Velocidad de obturación</h3>
+      <p>Tiempo que el sensor recibe luz. Corto = congela; largo = estela. <b>Regla a pulso: 1/distancia focal</b> (con 200 mm, al menos 1/200 s).</p></div>
+    <div class="tbl"><table>
+      <tr><th>Velocidad</th><th>Efecto</th><th>Uso</th><th>Recomendación</th></tr>
+      <tr><td>1/4000–1/1000 s</td><td>Congela</td><td>Deporte, fauna, aves</td><td>Subir ISO o abrir diafragma</td></tr>
+      <tr><td>1/500–1/125 s</td><td>Casi congelado</td><td>Niños, calle, reportaje</td><td>Margen seguro a pulso</td></tr>
+      <tr><td>1/60–1/30 s</td><td>Ligero desenfoque</td><td>Interiores, paneos</td><td>Regla 1/focal</td></tr>
+      <tr><td>1/15–1 s</td><td>Desenfoque marcado</td><td>Cascadas, tráfico, luces</td><td>Trípode o estabilizador</td></tr>
+      <tr><td>1–30 s</td><td>Estelas, exposición larga</td><td>Astrofotografía, noche</td><td>Trípode y disparador remoto</td></tr>
+    </table></div>
+    <div class="grid2">
+      <div><h3>ISO y ruido</h3><p>El ISO <b>no añade luz</b>: <b>amplifica la señal</b> ya captada. Precio: <b>ruido</b> (grano de luminancia y de color). Usa el ISO más bajo posible.</p>
+        <ul class="pts"><li><span class="mono">100–400</span>: máxima calidad, buena luz.</li><li><span class="mono">800–1600</span>: interiores.</li><li><span class="mono">3200+</span>: poca luz, mucho ruido.</li><li><b>ISO nativo</b>: el de mejor calidad del sensor.</li><li><b>Duplicar el ISO = 1 EV</b> (un paso).</li></ul></div>
+      <div><h3>Enfoque y medición</h3><ul class="pts">
+        <li><b>AF-S</b>: enfoca una vez (sujeto quieto). <b>AF-C</b>: sigue al sujeto en movimiento.</li>
+        <li>Retrato: enfocar el <b>ojo más cercano</b>.</li>
+        <li>Medición <b>matricial</b> (toda la escena), <b>central</b> o <b>puntual</b> (una zona; útil en <b>contraluces</b>).</li>
+        <li><b>Histograma</b> pegado a un extremo = pierdes sombras (izq.) o luces (dcha.).</li>
+        <li><b>Compensación ±EV</b>: la cámara busca el gris medio; subexpone la nieve (→ +EV) y sobreexpone escenas oscuras (→ −EV).</li></ul></div>
+    </div>
+    <div class="prose"><h3>Distancia focal</h3><p>En mm. Menos mm = más ángulo, objetos más pequeños. Más mm = menos ángulo, objetos más grandes. El gran angular <b>exagera</b> la distancia entre planos y el tele la <b>comprime</b>.</p></div>
+    <div class="tbl"><table>
+      <tr><th>Focal (full frame)</th><th>Ángulo</th><th>Uso</th><th>Característica</th></tr>
+      <tr><td>14–24 mm</td><td>Muy amplio</td><td>Paisaje, arquitectura, interiores</td><td>Exagera la perspectiva</td></tr>
+      <tr><td>28–35 mm</td><td>Amplio</td><td>Reportaje y calle</td><td>Contexto con poca distorsión</td></tr>
+      <tr><td>50 mm</td><td>Similar al ojo humano</td><td>Uso general</td><td>Perspectiva natural</td></tr>
+      <tr><td>85–135 mm</td><td>Medio-estrecho</td><td>Retrato</td><td>Comprime planos, favorece rostros</td></tr>
+      <tr><td>200 mm o más</td><td>Muy estrecho</td><td>Deporte y fauna</td><td>Gran compresión; exige velocidad alta</td></tr>
+    </table></div>
+    <div class="prose"><h3>Balance de blancos y temperatura de color</h3><p>Cada luz tiene su color; el cerebro lo compensa, la cámara no. Se mide en <b>kelvin (K)</b>. Menos K = más cálido (naranja); más K = más frío (azul). <b>Automático</b>: cómodo pero varía entre fotos · <b>Personalizado</b>: medir sobre una <b>carta gris</b> · En <b>RAW</b> se ajusta después sin pérdida.</p></div>
+    <div class="tbl"><table>
+      <tr><th>Fuente</th><th>Kelvin</th><th>Tono</th><th>Calidad</th><th>Uso</th></tr>
+      <tr><td>Bombilla</td><td>2700–3200 K</td><td>Muy cálido</td><td>Dura o suave</td><td>Interiores domésticos</td></tr>
+      <tr><td>Hora dorada</td><td>3000–4000 K</td><td>Cálido</td><td>Suave y direccional</td><td>Retrato y paisaje</td></tr>
+      <tr><td>Día y flash</td><td>5200–5600 K (≈5500)</td><td>Neutro</td><td>Dura (sol directo)</td><td>Referencia en fotografía</td></tr>
+      <tr><td>Nublado</td><td>6000–7000 K</td><td>Frío</td><td>Muy suave y difusa</td><td>Retrato y producto</td></tr>
+      <tr><td>Sombra</td><td>7000–10000 K</td><td>Muy frío</td><td>Suave</td><td>Corregir con balance de blancos</td></tr>
+    </table></div>
+    <div class="grid2">
+      <div><h3>Composición</h3><ul class="pts">
+        <li><b>Regla de tercios</b>: cuadrícula 3×3; sujeto en líneas o intersecciones, mejor que en el centro.</li>
+        <li><b>Líneas guía</b>: caminos, vallas o bordes que llevan la mirada al sujeto.</li>
+        <li><b>Espacio negativo y marcos</b>: zonas vacías o elementos (ventana, ramas) que aíslan al sujeto.</li></ul></div>
+      <div><h3>Luz: calidad y dirección</h3><ul class="pts">
+        <li>La <b>calidad</b> depende del <b>tamaño de la fuente respecto al sujeto</b>: más grande y cercana = más suave.</li>
+        <li><b>Dura</b>: fuente pequeña (sol, flash), sombras marcadas. <b>Suave</b>: fuente grande o difusa (nubes, softbox).</li>
+        <li><b>Lateral</b> da volumen y textura. <b>Contraluz</b> = siluetas. <b>Cenital</b> = sombras bajo los ojos.</li></ul></div>
+      <div><h3>Esquema de tres puntos</h3><ul class="pts">
+        <li><b>Principal (key)</b>: a unos <b>45°</b>; define el volumen.</li>
+        <li><b>Relleno (fill)</b>: lado opuesto y <b>más débil</b>.</li>
+        <li><b>Contraluz (back)</b>: <b>separa al sujeto del fondo</b>.</li>
+        <li>Complementos: reflectores y difusores.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="block" id="s6">
+    <div class="block-head"><span class="n">★</span><h2>Chuleta de números que suelen caer</h2></div>
+    <div class="tbl"><table>
+      <tr><th>Dato</th><th>Valor</th></tr>
+      <tr><td>Módulos Creative Commons</td><td>4: BY, SA, NC, ND</td></tr>
+      <tr><td>Profundidad de color</td><td>8 bits = 256 · 24 bits = 16,7 M · 32 bits = + alfa</td></tr>
+      <tr><td>Patrón Bayer</td><td>50 % verde · 25 % rojo · 25 % azul</td></tr>
+      <tr><td>RAW vs JPEG</td><td>12–16 bits/canal (hasta 65.536 niveles) vs 8 bits (256)</td></tr>
+      <tr><td>WebP / AVIF</td><td>25–35 % / ~50 % más ligeros que JPEG</td></tr>
+      <tr><td>GIF</td><td>Máx. 256 colores, transparencia booleana, animación</td></tr>
+      <tr><td>Audio CD</td><td>44.100 Hz · 16 bits</td></tr>
+      <tr><td>Voz web</td><td>22.050 Hz</td></tr>
+      <tr><td>Bitrate audio</td><td>128 kbps aceptable · 192–320 kbps alta calidad</td></tr>
+      <tr><td>FLAC</td><td>~50–60 % del tamaño de WAV</td></tr>
+      <tr><td>H.265 vs H.264</td><td>40–50 % más eficiente</td></tr>
+      <tr><td>AV1 vs VP9/H.265</td><td>30–50 % más eficiente · Safari desde v.16</td></tr>
+      <tr><td>Paso de diafragma</td><td>Cada paso = mitad de luz</td></tr>
+      <tr><td>Congelar movimiento</td><td>1/1000 s o más</td></tr>
+      <tr><td>Regla a pulso</td><td>1/distancia focal</td></tr>
+      <tr><td>ISO</td><td>Duplicar = 1 EV</td></tr>
+      <tr><td>Focal ojo humano / retrato</td><td>50 mm / 85–135 mm</td></tr>
+      <tr><td>Kelvin</td><td>Bombilla 2700–3200 · Día/flash ≈5500 · Sombra 7000–10000</td></tr>
+      <tr><td>Luz principal</td><td>A unos 45°</td></tr>
+    </table></div>
+    <p><a href="#test">Ir al test de 102 preguntas →</a></p>
+  </section>
+</div>
+
+<!-- ================= TEST ================= -->
+<div class="view" id="view-test" hidden>
+  <p class="intro">102 preguntas sacadas del temario. En <b>corrección inmediata</b> ves si aciertas al pulsar; en <b>modo examen</b> respondes todo y corriges al final. El orden de las respuestas cambia al barajar. Tu progreso se guarda en este navegador.</p>
+  <div class="bar" id="bar">
+    <div class="stats" id="stats"></div>
+    <div class="prog" id="prog"></div>
+    <div class="controls" id="filters"></div>
+    <div class="controls">
+      <label for="mode" class="s-mut" style="font-size:.9rem">Modo</label>
+      <select id="mode"><option value="instant">Corrección inmediata</option><option value="exam">Modo examen</option></select>
+      <span class="sep"></span>
+      <button class="btn" id="shuffle" type="button">Barajar</button>
+      <button class="btn" id="reset" type="button">Reiniciar</button>
+      <button class="btn primary" id="grade" type="button" hidden>Corregir examen</button>
+    </div>
+    <div class="controls" id="confirm" hidden>
+      <span>¿Borrar todas tus respuestas?</span>
+      <button class="btn primary" id="reset-yes" type="button">Sí, borrar</button>
+      <button class="btn" id="reset-no" type="button">Cancelar</button>
+    </div>
+  </div>
+  <div class="qs" id="qs"></div>
+</div>
+
+</div></main>
+
+<script>
+// Formato: [bloque, pregunta, [CORRECTA, distractor, distractor, distractor], explicación]
+const T={L:"Licencias",I:"Imagen",A:"Audio",V:"Vídeo",F:"Fotografía"};
+const Q=[
+["L","¿Cuál es la normativa principal que regula los derechos de autor en España?",["La Ley de Propiedad Intelectual","El Reglamento General de Protección de Datos (RGPD)","La Ley de Servicios de la Sociedad de la Información (LSSI)","El Código de Comercio"],"La LPI reconoce los derechos morales y patrimoniales del autor."],
+["L","Los derechos morales del autor son…",["Inalienables e irrenunciables","Transferibles mediante un contrato de venta","Renunciables si el autor firma una cesión","Válidos solo mientras la obra se explote comercialmente"],"No se pueden vender ni se puede renunciar a ellos."],
+["L","El derecho a ser reconocido como autor de una obra se llama derecho de…",["Paternidad","Integridad","Reproducción","Comunicación pública"],"Paternidad = ser reconocido como autor. Es un derecho moral."],
+["L","El derecho de integridad garantiza que…",["La obra no se modifique sin el consentimiento del autor","El autor cobre por cada copia vendida","La obra pase a dominio público al morir el autor","Cualquiera pueda citar la obra libremente"],"Integridad: la obra no se altera sin permiso del autor."],
+["L","¿Cuál de estos NO es un derecho patrimonial?",["Paternidad","Reproducción","Distribución","Transformación"],"Paternidad es un derecho moral. Los patrimoniales son reproducción, distribución, comunicación pública y transformación."],
+["L","Los derechos patrimoniales permiten al autor…",["Explotar económicamente su obra","Exigir que se le reconozca como autor","Registrar la obra como marca comercial","Pasar la obra al dominio público"],"Patrimonial = explotación económica."],
+["L","Una licencia es…",["Un instrumento jurídico con el que el titular autoriza a terceros a usar su obra bajo ciertas condiciones","Un registro oficial obligatorio para que exista el derecho de autor","Un impuesto por usar obras ajenas","Un tipo de derecho moral del autor"],"El titular autoriza a otros a usar la obra con condiciones."],
+["L","¿Cuántos módulos se combinan para formar las licencias Creative Commons?",["Cuatro: BY, SA, NC y ND","Tres: BY, NC y ND","Cinco: BY, SA, NC, ND y CC0","Dos: BY y SA"],"BY, SA, NC y ND. CC0 no es un módulo: es la renuncia al dominio público."],
+["L","En Creative Commons, el módulo BY obliga a…",["Citar al autor original","No usar la obra con fines comerciales","No crear obras derivadas","Compartir las derivadas con la misma licencia"],"BY = Atribución."],
+["L","El módulo SA (ShareAlike / Compartir igual) indica que…",["Las obras derivadas deben distribuirse bajo la misma licencia","No se permiten obras derivadas","Solo se puede compartir sin ánimo de lucro","Hay que pedir permiso antes de compartir"],"SA obliga a mantener la misma licencia en las derivadas."],
+["L","Quieres recortar y retocar una foto con licencia CC BY-ND para tu web. ¿Puedes?",["No, ND prohíbe crear obras derivadas","Sí, siempre que cites al autor","Sí, si la web no es comercial","Solo si la publicas con la misma licencia"],"ND = No derivadas: no se puede modificar."],
+["L","Una empresa quiere usar una imagen CC BY-NC en un anuncio de pago. ¿Es correcto?",["No, NC prohíbe el uso comercial","Sí, si cita al autor","Sí, porque Creative Commons permite cualquier uso","Solo si no la modifica"],"NC = No comercial."],
+["L","Con una licencia Creative Commons, el autor…",["Mantiene el copyright y cede algunos derechos al público","Renuncia a todos sus derechos","Pierde los derechos morales","Cede automáticamente la obra al dominio público"],"CC permite mantener el copyright cediendo ciertos usos."],
+["L","¿Cuál de estos casos NO hace que una obra entre en dominio público?",["Que se haya publicado en internet","Que hayan expirado los plazos de protección","Que el autor renuncie expresamente a sus derechos (CC0)","Que la obra nunca estuviera protegida"],"Estar en internet no quita la protección. Las tres vías son: plazos expirados, CC0 o nunca protegida."],
+["L","GPL y MIT son ejemplos de licencias…",["Open source","Privativas","Creative Commons","De dominio público"],"Ambas son licencias open source."],
+["L","Los bancos de imágenes de pago como Getty Images o Shutterstock usan licencias…",["Privativas o propietarias","Open source","Creative Commons BY-SA","De dominio público"],"Es el modelo habitual del software comercial y del mundo audiovisual."],
+["L","En una licencia privativa, el usuario…",["Solo puede hacer lo que la licencia permite expresamente","Puede modificar la obra si cita al autor","Puede redistribuirla sin fines comerciales","Tiene los mismos derechos que el titular"],"El titular retiene todos los derechos."],
+
+["I","Una imagen raster (mapa de bits) está formada por…",["Una cuadrícula de píxeles con información de color","Fórmulas matemáticas que describen formas","Nodos unidos por trazados","Un contenedor y un códec"],"Cada píxel almacena información de color."],
+["I","La resolución de una imagen raster se mide en…",["PPI o DPI (píxeles o puntos por pulgada)","kbps","Hz","Kelvin"],"A mayor resolución, más detalle y más peso."],
+["I","Una profundidad de color de 24 bits (RGB) permite…",["Unos 16,7 millones de colores","256 colores","65.536 colores","Colores ilimitados con transparencia"],"8 bits = 256; 24 bits = 16,7 millones."],
+["I","¿Qué añade la profundidad de 32 bits respecto a la de 24 bits?",["Un canal alfa de transparencia","El doble de resolución","Compresión sin pérdida","Soporte de animación"],"32 bits = 24 bits de color + 8 de alfa."],
+["I","¿Qué ocurre al ampliar mucho una imagen raster?",["Pierde nitidez (pixelado) porque se interpolan píxeles","Gana detalle","Nada, escala sin pérdida","Se convierte en vectorial"],"Se inventan píxeles a partir de los existentes."],
+["I","¿Por qué se llama al RAW «negativo digital»?",["Porque guarda los datos del sensor sin procesar y hay que revelarlo","Porque invierte los colores de la imagen","Porque solo guarda blanco y negro","Porque es exclusivo de cámaras analógicas"],"Como un negativo, no es una imagen final: se revela."],
+["I","En el patrón Bayer, el reparto de los fotodiodos es…",["50 % verde, 25 % rojo, 25 % azul","33 % de cada color","50 % rojo, 25 % verde, 25 % azul","50 % azul, 25 % rojo, 25 % verde"],"El verde tiene el doble porque el ojo es más sensible a él."],
+["I","El demosaico consiste en…",["Reconstruir el color de cada píxel interpolando los que faltan","Comprimir la imagen con pérdida","Eliminar el ruido","Convertir la imagen a sRGB"],"Cada fotodiodo capta un solo color; el resto se interpola."],
+["I","¿Qué profundidad tiene habitualmente un RAW frente a un JPEG?",["12–16 bits por canal frente a 8 bits","8 bits frente a 16 bits","24 bits frente a 32 bits","8 bits por canal en ambos"],"Hasta 65.536 niveles por canal frente a 256."],
+["I","¿Cuál es un inconveniente del RAW?",["Archivos pesados, formatos propietarios y no se ve en navegadores","Pierde calidad cada vez que se edita","Tiene menos rango dinámico que el JPEG","Solo admite 256 colores"],"Sus ventajas son la edición no destructiva y el mayor rango dinámico."],
+["I","Vas a disparar una ráfaga larga en un partido y enviar las fotos al momento. ¿Qué formato eliges?",["JPEG","RAW","DNG","CR3"],"JPEG es ligero: ideal para ráfagas largas y envío rápido."],
+["I","En el revelado RAW, ¿a qué perfil de color se convierte la imagen para la web?",["sRGB","CMYK","Adobe RGB","ProPhoto RGB"],"Paso «perfil de color»: conversión a sRGB."],
+["I","NEF es el formato RAW de…",["Nikon","Canon","Sony","Fujifilm"],"Canon = CR3/CR2, Sony = ARW, Fujifilm = RAF."],
+["I","¿Qué formato RAW es abierto, creado por Adobe y base de Apple ProRAW?",["DNG","CR3","ARW","RAF"],"DNG: sin pérdida, peso moderado, abierto."],
+["I","¿Qué fabricante usa el sensor X-Trans en lugar del patrón Bayer?",["Fujifilm (RAF)","Sony (ARW)","Canon (CR3)","Nikon (NEF)"],"RAF usa X-Trans."],
+["I","Una imagen vectorial se define mediante…",["Fórmulas matemáticas que describen formas geométricas","Una cuadrícula de píxeles","Muestras por segundo","Un patrón Bayer"],"Almacena instrucciones para dibujar, no píxeles."],
+["I","¿Cuál es la principal ventaja de las imágenes vectoriales?",["Se escalan sin perder calidad","Son ideales para fotografías realistas","Siempre pesan menos que cualquier raster","Las genera directamente el sensor de la cámara"],"Escalabilidad infinita. Además son ligeras en gráficos simples y totalmente editables."],
+["I","Los manejadores (controladores) de un nodo sirven para…",["Controlar la dirección y la curvatura del trazado","Cambiar el color de relleno","Definir la resolución del lienzo","Agrupar objetos"],"Son los puntos de control de dirección y curvatura."],
+["I","Un nodo con manejadores independientes, en el que la curva puede quebrarse, es de tipo…",["Esquina","Suave","Simétrico","Primitiva"],"Esquina = independientes; suave = alineados de distinta longitud; simétrico = alineados e iguales."],
+["I","Un nodo con manejadores alineados y de igual longitud es…",["Simétrico","Suave","Esquina","Lineal"],"Da una curvatura uniforme."],
+["I","¿Qué formato tiene un máximo de 256 colores y permite animación?",["GIF","PNG-24","JPEG","AVIF"],"GIF: sin pérdida pero limitado, transparencia booleana."],
+["I","¿Qué diferencia hay en la transparencia de PNG-8 y PNG-24?",["PNG-8 es booleana (sí/no) y PNG-24 es gradual","PNG-8 no tiene transparencia","Las dos son graduales","PNG-24 es booleana y PNG-8 gradual"],"PNG-24/32 usa canal alfa con niveles."],
+["I","¿Qué formato NO admite transparencia?",["JPEG","PNG","WebP","SVG"],"JPEG no tiene transparencia ni animación."],
+["I","¿Cuánto más ligero es WebP que JPEG y PNG equivalentes?",["25–35 %","Alrededor del 50 %","5–10 %","Pesa lo mismo"],"El ~50 % corresponde a AVIF."],
+["I","AVIF está basado en el códec…",["AV1","H.264","VP9","HEVC"],"Es ~50 % más ligero que JPEG; soporte en navegadores aún creciente."],
+["I","Para el logotipo de una web que debe verse nítido en cualquier tamaño, el formato ideal es…",["SVG","JPEG","GIF","RAW"],"Vectorial: escala sin límite y pesa muy poco en gráficos simples."],
+["I","¿Qué herramienta de Google optimiza imágenes mostrando una comparación antes/después?",["Squoosh","ImageMagick","Sharp","Figma"],"Squoosh es online y muestra la previsualización comparativa."],
+["I","ImageMagick es…",["Una herramienta de línea de comandos para convertir y procesar imágenes en masa","Un editor vectorial de código abierto","Una biblioteca de Node.js","Un banco de imágenes de pago"],"Sharp es la biblioteca de Node.js; Inkscape, el editor vectorial."],
+["I","¿Cuál es la alternativa libre a Photoshop?",["GIMP","Inkscape","Figma","Illustrator"],"GIMP: GNU Image Manipulation Program, multiplataforma."],
+
+["A","La frecuencia de muestreo es…",["El número de muestras por segundo que se toman de la señal analógica","La cantidad de datos procesados por segundo","El número de bits por muestra","El número de canales"],"Se mide en Hz o kHz. Los datos por segundo son el bitrate."],
+["A","¿Cuál es la frecuencia de muestreo de calidad CD?",["44.100 Hz","22.050 Hz","48.000 Hz","96.000 Hz"],"Estándar CD: 44,1 kHz."],
+["A","Para voz en la web, ¿qué frecuencia de muestreo es suficiente?",["22.050 Hz","44.100 Hz","96.000 Hz","192.000 Hz"],"La mitad de la de CD basta para la voz."],
+["A","¿Qué profundidad de bits da calidad CD?",["16 bits","8 bits","24 bits","32 bits"],"16 bits = CD; 24 bits = profesional."],
+["A","El bitrate (tasa de bits) se mide en…",["kbps","Hz","Bits por muestra","Kelvin"],"Más bitrate = más calidad y más peso."],
+["A","Para audio web, un bitrate de 128 kbps es…",["Aceptable","Calidad máxima sin pérdida","Insuficiente para cualquier uso","Calidad profesional de estudio"],"192–320 kbps = alta calidad."],
+["A","Un audio estéreo tiene…",["2 canales","1 canal","6 canales","4 canales"],"Mono = 1, estéreo = 2, multicanal = surround."],
+["A","¿Qué pareja de formatos es sin pérdida (lossless)?",["FLAC y WAV","MP3 y AAC","Opus y MP3","AAC y Opus"],"MP3, AAC y Opus son con pérdida."],
+["A","AAC frente a MP3…",["Ofrece mejor calidad al mismo bitrate y es nativo de Apple","Es un formato sin pérdida","Pesa mucho más","No funciona en navegadores modernos"],"Es el sucesor técnico del MP3."],
+["A","¿Por qué casi no se usa WAV en la web?",["Porque no está comprimido y pesa mucho","Porque ningún navegador lo soporta","Porque tiene mala calidad","Porque es un formato con pérdida"],"WAV (PCM) tiene la máxima calidad, pero es muy pesado."],
+["A","FLAC ocupa aproximadamente…",["El 50–60 % del tamaño de un WAV","El 10 % de un WAV","Lo mismo que un WAV","El doble que un WAV"],"Sin pérdida, calidad idéntica al original."],
+["A","¿Qué formato está optimizado para voz y baja latencia y suena muy bien a bitrates muy bajos?",["Opus","WAV","FLAC","MP3"],"Opus/WebM: muy ligero y casi universal."],
+["A","Audacity es…",["Un editor de audio multipista de código abierto","Un DAW de pago de Apple","Un códec de audio","Un servicio de streaming"],"Sirve para grabar, editar y exportar a muchos formatos."],
+["A","Las siglas DAW significan…",["Digital Audio Workstation","Digital Audio Wave","Direct Audio Web","Dynamic Audio Writer"],"Reaper es un DAW profesional de bajo coste."],
+
+["V","Un archivo de vídeo está compuesto por dos elementos independientes:",["Contenedor y códec","Píxeles y vectores","Bitrate y frecuencia de muestreo","Audio y subtítulos"],"Contenedor = formato de archivo; códec = algoritmo de compresión."],
+["V","¿Cuál de estos es un contenedor y NO un códec?",["MKV","H.264","VP9","AV1"],"Contenedores: MP4, MKV, WebM, MOV, AVI."],
+["V","¿Cuál de estos es un códec de vídeo?",["H.265 / HEVC","MP4","MOV","AVI"],"Códecs de vídeo: H.264, H.265, VP9, AV1."],
+["V","¿Cuál de estos es un códec de AUDIO?",["Opus","VP9","MKV","H.264"],"Códecs de audio: AAC, MP3, Opus."],
+["V","¿Qué combinación es universal y el estándar de referencia para streaming?",["MP4 + H.264","WebM + AV1","MP4 + H.265","MOV (QuickTime)"],"Funciona en todos los navegadores y dispositivos."],
+["V","H.265 (HEVC) respecto a H.264…",["Es un 40–50 % más eficiente, pero las patentes limitan su soporte en navegadores","Es libre y universal","Es menos eficiente","Es un contenedor, no un códec"],"Muy usado en dispositivos Apple y en producción."],
+["V","VP9 fue desarrollado por…",["Google","Apple","Microsoft","Adobe"],"Es libre y de eficiencia comparable a H.265."],
+["V","¿Qué dos códecs de vídeo son libres?",["VP9 y AV1","H.264 y H.265","H.264 y VP9","AV1 y H.265"],"H.264, H.265 y MOV son patentados."],
+["V","Sobre AV1 es cierto que…",["Es un 30–50 % más eficiente que VP9 y H.265, y Safari lo soporta desde la v.16","Es un códec patentado de Apple","Es un contenedor como MP4","Es menos eficiente que H.264"],"Es el códec de nueva generación."],
+["V","¿Por qué no se recomienda MOV para la web?",["Su compatibilidad es limitada: está pensado para macOS/iOS","Porque es un códec sin pérdida","Porque no admite audio","Porque es libre"],"MOV (QuickTime) no tiene compresión propia: depende del códec interno."],
+["V","¿Qué herramienta es la referencia de línea de comandos para transcodificar, recortar y automatizar vídeo?",["FFmpeg","HandBrake","OBS Studio","DaVinci Resolve"],"HandBrake hace lo mismo con interfaz gráfica."],
+["V","HandBrake es…",["Una aplicación de código abierto con interfaz gráfica para transcodificar vídeo, ideal por lotes","Un editor de motion graphics","Un programa de streaming en directo","Un códec de vídeo"],"Soporta H.264, H.265, VP9 y AV1."],
+["V","Para grabar y emitir en directo con software de código abierto usarías…",["OBS Studio","Adobe Media Encoder","After Effects","HandBrake"],"OBS = Open Broadcaster Software."],
+["V","After Effects se usa sobre todo para…",["Efectos visuales, motion graphics y animación","Transcodificar vídeo por lotes","Emitir en directo","Editar audio multipista"],"También exporta a GIF y vídeo optimizado para web."],
+
+["F","¿Cuál es el recorrido de la luz dentro de la cámara?",["Objetivo → diafragma → obturador → sensor → procesador","Sensor → objetivo → obturador → diafragma → procesador","Obturador → objetivo → sensor → diafragma → procesador","Objetivo → sensor → diafragma → obturador → procesador"],"Es igual en réflex, mirrorless y móvil."],
+["F","¿Qué elemento de la cámara controla el TIEMPO de exposición?",["El obturador","El diafragma","El objetivo","El procesador"],"El diafragma controla la cantidad; el obturador, el tiempo."],
+["F","Los tres parámetros del triángulo de exposición son…",["Apertura, velocidad de obturación e ISO","Apertura, distancia focal y balance de blancos","ISO, histograma y enfoque","Velocidad, resolución y profundidad de color"],"Son interdependientes: si cambias uno, compensas con otro."],
+["F","¿Qué valor corresponde al diafragma MÁS abierto?",["f/1.8","f/16","f/8","f/11"],"Número f pequeño = abertura grande."],
+["F","Al pasar de f/4 a f/5.6 (un paso), la luz que entra…",["Se reduce a la mitad","Se duplica","No cambia","Se reduce a una cuarta parte"],"Cada paso de la escala deja pasar la mitad de luz."],
+["F","Para un retrato con el fondo muy desenfocado (bokeh), usarías…",["f/1.4–f/2.8","f/11–f/16","f/22","f/5.6–f/8"],"Aperturas grandes = poca profundidad de campo."],
+["F","¿Qué problema aparece con aperturas de f/22 o más?",["Pérdida de nitidez por difracción","Bokeh excesivo","Ruido de color","Estelas de movimiento"],"La máxima nitidez del objetivo suele estar en f/5.6–f/8."],
+["F","Para un paisaje con todo nítido (gran profundidad de campo) usarías…",["f/11–f/16","f/1.4","f/2","f/2.8"],"Diafragma cerrado = profundidad de campo amplia."],
+["F","Para congelar a un deportista o un ave en vuelo, necesitas una velocidad de…",["1/1000 s o más rápida","1/30 s","1 s","15 s"],"1/4000–1/1000 s congela el movimiento."],
+["F","Según la regla de seguridad a pulso, con un objetivo de 200 mm la velocidad mínima es…",["1/200 s","1/20 s","1/50 s","2 s"],"Regla: 1/distancia focal."],
+["F","Para astrofotografía se recomiendan exposiciones de…",["1–30 s con trípode y disparador remoto","1/1000 s a pulso","1/125 s con flash","1/60 s con ISO 100"],"Las exposiciones largas exigen trípode."],
+["F","¿Qué hace realmente el ISO?",["Amplifica la señal que el sensor ya ha captado","Deja entrar más luz en la cámara","Cambia la distancia focal","Ajusta el tiempo de exposición"],"No cambia la luz que entra."],
+["F","¿Cuál es el principal inconveniente de un ISO alto (3200+)?",["Añade ruido (grano)","Desenfoca el fondo","Congela el movimiento","Produce estelas"],"Ruido de luminancia y de color. Norma: el ISO más bajo que permita la escena."],
+["F","Pasar de ISO 400 a ISO 800 equivale a…",["1 EV (un paso) más de luz","2 EV más de luz","La mitad de luz","Ningún cambio"],"Duplicar el ISO = 1 EV."],
+["F","¿Qué distancia focal se considera similar a la visión del ojo humano?",["50 mm","14 mm","200 mm","85 mm"],"50 mm = perspectiva natural."],
+["F","¿Qué distancia focal es la habitual para retrato?",["85–135 mm","14–24 mm","28–35 mm","200 mm o más"],"Comprime planos y favorece los rostros."],
+["F","Para fotografiar a un niño corriendo, ¿qué modo de enfoque usas?",["AF-C (continuo)","AF-S (único)","Medición puntual","Medición matricial"],"AF-C sigue al sujeto; AF-S enfoca una vez para sujetos quietos."],
+["F","En un retrato, el punto de enfoque debe ir…",["Sobre el ojo más cercano a la cámara","Sobre la nariz","Sobre el fondo","Siempre en el centro del encuadre"],"Es lo que el espectador mira primero."],
+["F","¿Qué modo de medición es útil en contraluces?",["Puntual","Matricial","Central ponderada siempre","AF-C"],"Mide solo una zona concreta."],
+["F","Si el histograma está pegado al extremo derecho…",["Se están perdiendo luces (sobreexposición)","Se están perdiendo sombras","La foto está desenfocada","El balance de blancos es frío"],"Derecha = luces; izquierda = sombras."],
+["F","Al fotografiar nieve, la cámara busca el gris medio y la subexpone. ¿Qué haces?",["Compensación positiva (+EV)","Compensación negativa (−EV)","Bajar el ISO","Cerrar el diafragma"],"+EV aclara la nieve. En escenas oscuras se usa −EV."],
+["F","La temperatura de color se mide en…",["Kelvin (K)","Lux","EV","Hz"],"Menos K = más cálido; más K = más frío."],
+["F","Una bombilla doméstica tiene una temperatura de color de…",["2700–3200 K","5200–5600 K","7000–10000 K","6000–7000 K"],"Luz muy cálida (anaranjada)."],
+["F","Para un balance de blancos personalizado se mide sobre…",["Una carta gris","Una hoja negra","El cielo","El histograma"],"En RAW se puede ajustar después sin pérdida."],
+["F","La regla de tercios consiste en…",["Dividir la imagen en una cuadrícula 3×3 y situar el sujeto en las líneas o intersecciones","Colocar siempre el sujeto en el centro","Usar tres fuentes de luz","Hacer tres fotos de cada escena"],"Mejor fuera del centro que en el centro."],
+["F","¿De qué depende la calidad (dura o suave) de la luz?",["Del tamaño de la fuente respecto al sujeto","De la temperatura de color","Del ISO","De la velocidad de obturación"],"Más grande y más cercana = más suave."],
+["F","En el esquema de tres puntos, ¿dónde se coloca la luz principal (key)?",["A unos 45° del sujeto","Detrás del sujeto","Justo encima","En el lado opuesto, más débil"],"Define el volumen. El relleno va al lado opuesto y más débil."],
+["F","En el esquema de tres puntos, la función del contraluz (back) es…",["Separar al sujeto del fondo","Rellenar las sombras","Definir el volumen principal","Medir la exposición"],"Principal = volumen; relleno = suaviza sombras; contraluz = separa del fondo."]
+];
+
+const KEY="ra3-test-v1";
+let S={answers:{},mode:"instant",graded:false,filter:"all",only:"all",seed:1,order:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")S=Object.assign(S,s)}catch(e){}
+if(!Array.isArray(S.order)||S.order.length!==Q.length)S.order=Q.map((_,i)=>i);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffled(arr,seed){const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function optOrder(id){return shuffled([0,1,2,3],S.seed*1000+id*7+3)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+const $=id=>document.getElementById(id);
+function revealed(id){return S.mode==="instant"?(id in S.answers):S.graded}
+
+function cardHTML(id,pos){
+  const [t,q,opts,ex]=Q[id];const a=S.answers[id];const rev=revealed(id);
+  const st=rev&&a!==undefined?(a===0?" is-ok":" is-bad"):"";
+  const L="ABCD";
+  const o=optOrder(id).map((oi,k)=>{
+    let c="opt";
+    if(a===oi)c+=" sel";
+    if(rev&&oi===0)c+=" right";
+    if(rev&&a===oi&&oi!==0)c+=" wrong";
+    return `<button type="button" class="${c}" data-q="${id}" data-o="${oi}" ${rev?"disabled":""}><span class="l">${L[k]}</span><span>${esc(opts[oi])}</span></button>`}).join("");
+  let exp="";
+  if(rev){const lbl=a===undefined?"Sin responder.":(a===0?"Correcto.":"Incorrecto.");exp=`<p class="expl"><b>${lbl}</b> Respuesta: <b>${esc(opts[0])}</b>. ${esc(ex)}</p>`}
+  return `<article class="q${st}" id="q-${id}"><div class="q-head"><span class="q-num">Pregunta ${pos}</span><span class="tag">${T[t]}</span></div><p class="q-text">${esc(q)}</p><div class="opts">${o}</div>${exp}</article>`;
+}
+
+function visible(){
+  return S.order.map((id,i)=>({id,pos:i+1})).filter(({id})=>{
+    if(S.filter!=="all"&&Q[id][0]!==S.filter)return false;
+    const a=S.answers[id];
+    if(S.only==="pending")return a===undefined;
+    if(S.only==="wrong")return revealed(id)&&a!==undefined&&a!==0;
+    return true});
+}
+
+function renderList(){
+  const v=visible();
+  $("qs").innerHTML=v.length?v.map(x=>cardHTML(x.id,x.pos)).join(""):`<p class="empty">No hay preguntas con este filtro.</p>`;
+  if(v.length&&S.mode==="exam"&&!S.graded)$("qs").insertAdjacentHTML("beforeend",`<div class="final"><button class="btn primary" type="button" data-grade="1">Corregir examen</button></div>`);
+}
+
+function renderBar(){
+  const ids=Q.map((_,i)=>i).filter(i=>S.filter==="all"||Q[i][0]===S.filter);
+  const n=ids.length;let ans=0,ok=0,bad=0;
+  ids.forEach(i=>{if(i in S.answers){ans++;if(revealed(i)){S.answers[i]===0?ok++:bad++}}});
+  const scope=S.filter==="all"?"del test":"de "+T[S.filter];
+  const show=S.mode==="instant"||S.graded;
+  const nota=n?(ok/n*10).toFixed(1).replace(".",","):"0";
+  $("stats").innerHTML=show
+    ?`<span class="big">${nota}<span class="s-mut" style="font-size:1rem;font-weight:600"> / 10</span></span><span class="s-ok">${ok} aciertos</span><span class="s-bad">${bad} fallos</span><span class="s-mut">${n-ans} sin responder · ${n} preguntas ${scope}</span>`
+    :`<span class="big">${ans}<span class="s-mut" style="font-size:1rem;font-weight:600"> / ${n}</span></span><span class="s-mut">respondidas ${scope}. Pulsa «Corregir examen» al terminar.</span>`;
+  $("prog").innerHTML=show
+    ?`<i class="p-ok" style="width:${n?ok/n*100:0}%"></i><i class="p-bad" style="width:${n?bad/n*100:0}%"></i>`
+    :`<i class="p-ans" style="width:${n?ans/n*100:0}%"></i>`;
+  const chips=[["all","Todos"],...Object.entries(T)].map(([k,l])=>{
+    const c=k==="all"?Q.length:Q.filter(q=>q[0]===k).length;
+    return `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter===k}">${l} · ${c}</button>`}).join("");
+  const only=[["all","Todas"],["pending","Sin responder"],["wrong","Falladas"]].map(([k,l])=>`<button type="button" class="chip" data-only="${k}" aria-pressed="${S.only===k}">${l}</button>`).join("");
+  $("filters").innerHTML=chips+`<span class="sep"></span>`+only;
+  $("mode").value=S.mode;
+  $("grade").hidden=!(S.mode==="exam"&&!S.graded);
+}
+function renderAll(){renderBar();renderList()}
+
+document.addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o&&!o.disabled){
+    const id=+o.dataset.q,oi=+o.dataset.o;
+    if(revealed(id))return;
+    S.answers[id]=oi;save();
+    const card=$("q-"+id);const pos=S.order.indexOf(id)+1;
+    if(card)card.outerHTML=cardHTML(id,pos);
+    renderBar();return}
+  const f=e.target.closest("[data-filter]");if(f){S.filter=f.dataset.filter;save();renderAll();return}
+  const on=e.target.closest("[data-only]");if(on){S.only=on.dataset.only;save();renderAll();return}
+  if(e.target.closest("[data-grade]")||e.target.id==="grade"){S.graded=true;save();renderAll();$("bar").scrollIntoView({block:"start"});window.scrollTo({top:$("view-test").offsetTop-60});return}
+  const j=e.target.closest("[data-jump]");if(j){e.preventDefault();const t=$(j.dataset.jump);if(t)t.scrollIntoView({block:"start"});return}
+});
+$("mode").addEventListener("change",e=>{S.mode=e.target.value;S.graded=false;save();renderAll()});
+$("shuffle").addEventListener("click",()=>{S.seed=(Math.random()*1e9)|0;S.order=shuffled(Q.map((_,i)=>i),S.seed);save();renderAll()});
+$("reset").addEventListener("click",()=>{$("confirm").hidden=false});
+$("reset-no").addEventListener("click",()=>{$("confirm").hidden=true});
+$("reset-yes").addEventListener("click",()=>{S.answers={};S.graded=false;S.only="all";$("confirm").hidden=true;save();renderAll();window.scrollTo({top:0})});
+
+function route(){
+  const v=location.hash==="#test"?"test":"resumen";
+  $("view-resumen").hidden=v!=="resumen";$("view-test").hidden=v!=="test";
+  $("tab-resumen").setAttribute("aria-current",v==="resumen"?"page":"false");
+  $("tab-test").setAttribute("aria-current",v==="test"?"page":"false");
+}
+window.addEventListener("hashchange",()=>{route();window.scrollTo({top:0})});
+route();renderAll();
+</script>
+</body>
+</html>
