@@ -443,7 +443,7 @@ select{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(
 
 <!-- ================= TEST ================= -->
 <div class="view" id="view-test" hidden>
-  <p class="intro">102 preguntas sacadas del temario. En <b>corrección inmediata</b> ves si aciertas al pulsar; en <b>modo examen</b> respondes todo y corriges al final. El orden de las respuestas cambia al barajar. Tu progreso se guarda en este navegador.</p>
+  <p class="intro">102 preguntas sacadas del temario. En <b>corrección inmediata</b> ves si aciertas al pulsar; en <b>modo examen</b> respondes todo y corriges al final. El orden de las respuestas cambia al barajar. Tu progreso se guarda en este navegador. Si fallas una, pulsa <b>«Volver a intentar»</b> en esa pregunta, o <b>«Repetir falladas»</b> para repetirlas todas de golpe.</p>
   <div class="key"><span class="lbl">Nota como en el examen real</span>
     <p><b>Cada 3 fallos restan 1 acierto</b> (cada fallo resta ⅓). Las preguntas en blanco no restan. Nota = (aciertos − fallos ÷ 3) ÷ total × 10.</p>
     <p><b>¿Arriesgar o dejar en blanco?</b> Si dudas entre las 4 opciones, contestar al azar no te sube ni te baja la nota de media. Si puedes descartar al menos una opción, te compensa contestar.</p></div>
@@ -583,7 +583,7 @@ const Q=[
 ];
 
 const KEY="ra3-test-v1";
-let S={answers:{},mode:"instant",graded:false,filter:"all",only:"all",seed:1,order:null};
+let S={answers:{},mode:"instant",graded:false,filter:"all",only:"all",seed:1,order:null,retry:{},retryList:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")S=Object.assign(S,s)}catch(e){}
 if(!Array.isArray(S.order)||S.order.length!==Q.length)S.order=Q.map((_,i)=>i);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -594,7 +594,7 @@ function optOrder(id){return shuffled([0,1,2,3],S.seed*1000+id*7+3)}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 
 const $=id=>document.getElementById(id);
-function revealed(id){return S.mode==="instant"?(id in S.answers):S.graded}
+function revealed(id){if(S.retry[id])return id in S.answers;return S.mode==="instant"?(id in S.answers):S.graded}
 
 function cardHTML(id,pos){
   const [t,q,opts,ex]=Q[id];const a=S.answers[id];const rev=revealed(id);
@@ -607,7 +607,8 @@ function cardHTML(id,pos){
     if(rev&&a===oi&&oi!==0)c+=" wrong";
     return `<button type="button" class="${c}" data-q="${id}" data-o="${oi}" ${rev?"disabled":""}><span class="l">${L[k]}</span><span>${esc(opts[oi])}</span></button>`}).join("");
   let exp="";
-  if(rev){const lbl=a===undefined?"Sin responder.":(a===0?"Correcto.":"Incorrecto.");exp=`<p class="expl"><b>${lbl}</b> Respuesta: <b>${esc(opts[0])}</b>. ${esc(ex)}</p>`}
+  if(rev){const lbl=a===undefined?"Sin responder.":(a===0?"Correcto.":"Incorrecto.");exp=`<p class="expl"><b>${lbl}</b> Respuesta: <b>${esc(opts[0])}</b>. ${esc(ex)}</p>`;
+    if(a!==0)exp+=`<div><button type="button" class="btn" data-retry="${id}">${a===undefined?"Responder ahora":"Volver a intentar"}</button></div>`}
   return `<article class="q${st}" id="q-${id}"><div class="q-head"><span class="q-num">Pregunta ${pos}</span><span class="tag">${T[t]}</span></div><p class="q-text">${esc(q)}</p><div class="opts">${o}</div>${exp}</article>`;
 }
 
@@ -615,6 +616,7 @@ function visible(){
   return S.order.map((id,i)=>({id,pos:i+1})).filter(({id})=>{
     if(S.filter!=="all"&&Q[id][0]!==S.filter)return false;
     const a=S.answers[id];
+    if(S.only==="retry")return S.retryList.includes(id);
     if(S.only==="pending")return a===undefined;
     if(S.only==="wrong")return revealed(id)&&a!==undefined&&a!==0;
     return true});
@@ -645,8 +647,11 @@ function renderBar(){
   const chips=[["all","Todos"],...Object.entries(T)].map(([k,l])=>{
     const c=k==="all"?Q.length:Q.filter(q=>q[0]===k).length;
     return `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter===k}">${l} · ${c}</button>`}).join("");
-  const only=[["all","Todas"],["pending","Sin responder"],["wrong","Falladas"]].map(([k,l])=>`<button type="button" class="chip" data-only="${k}" aria-pressed="${S.only===k}">${l}</button>`).join("");
-  $("filters").innerHTML=chips+`<span class="sep"></span>`+only;
+  const onlyOpts=[["all","Todas"],["pending","Sin responder"],["wrong","Falladas"]];
+  if(S.retryList.length)onlyOpts.push(["retry",`Repaso · ${S.retryList.length}`]);
+  const only=onlyOpts.map(([k,l])=>`<button type="button" class="chip" data-only="${k}" aria-pressed="${S.only===k}">${l}</button>`).join("");
+  const retryAll=show&&bad?`<span class="sep"></span><button type="button" class="btn primary" data-retryall="1">Repetir falladas (${bad})</button>`:"";
+  $("filters").innerHTML=chips+`<span class="sep"></span>`+only+retryAll;
   $("mode").value=S.mode;
   $("grade").hidden=!(S.mode==="exam"&&!S.graded);
 }
@@ -661,16 +666,23 @@ document.addEventListener("click",e=>{
     const card=$("q-"+id);const pos=S.order.indexOf(id)+1;
     if(card)card.outerHTML=cardHTML(id,pos);
     renderBar();return}
+  const rt=e.target.closest("[data-retry]");
+  if(rt){const id=+rt.dataset.retry;delete S.answers[id];S.retry[id]=true;save();
+    const card=$("q-"+id);if(card)card.outerHTML=cardHTML(id,S.order.indexOf(id)+1);renderBar();return}
+  if(e.target.closest("[data-retryall]")){
+    const ids=S.order.filter(i=>(S.filter==="all"||Q[i][0]===S.filter)&&revealed(i)&&i in S.answers&&S.answers[i]!==0);
+    ids.forEach(i=>{delete S.answers[i];S.retry[i]=true});
+    S.retryList=ids;S.only="retry";save();renderAll();window.scrollTo({top:$("view-test").offsetTop-60});return}
   const f=e.target.closest("[data-filter]");if(f){S.filter=f.dataset.filter;save();renderAll();return}
   const on=e.target.closest("[data-only]");if(on){S.only=on.dataset.only;save();renderAll();return}
-  if(e.target.closest("[data-grade]")||e.target.id==="grade"){S.graded=true;save();renderAll();$("bar").scrollIntoView({block:"start"});window.scrollTo({top:$("view-test").offsetTop-60});return}
+  if(e.target.closest("[data-grade]")||e.target.id==="grade"){S.graded=true;S.retry={};save();renderAll();$("bar").scrollIntoView({block:"start"});window.scrollTo({top:$("view-test").offsetTop-60});return}
   const j=e.target.closest("[data-jump]");if(j){e.preventDefault();const t=$(j.dataset.jump);if(t)t.scrollIntoView({block:"start"});return}
 });
-$("mode").addEventListener("change",e=>{S.mode=e.target.value;S.graded=false;save();renderAll()});
+$("mode").addEventListener("change",e=>{S.mode=e.target.value;S.graded=false;S.retry={};S.retryList=[];if(S.only==="retry")S.only="all";save();renderAll()});
 $("shuffle").addEventListener("click",()=>{S.seed=(Math.random()*1e9)|0;S.order=shuffled(Q.map((_,i)=>i),S.seed);save();renderAll()});
 $("reset").addEventListener("click",()=>{$("confirm").hidden=false});
 $("reset-no").addEventListener("click",()=>{$("confirm").hidden=true});
-$("reset-yes").addEventListener("click",()=>{S.answers={};S.graded=false;S.only="all";$("confirm").hidden=true;save();renderAll();window.scrollTo({top:0})});
+$("reset-yes").addEventListener("click",()=>{S.answers={};S.graded=false;S.only="all";S.retry={};S.retryList=[];$("confirm").hidden=true;save();renderAll();window.scrollTo({top:0})});
 
 function route(){
   const v=location.hash==="#test"?"test":"resumen";
