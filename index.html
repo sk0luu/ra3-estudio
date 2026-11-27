@@ -444,6 +444,9 @@ select{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(
 <!-- ================= TEST ================= -->
 <div class="view" id="view-test" hidden>
   <p class="intro">102 preguntas sacadas del temario. En <b>corrección inmediata</b> ves si aciertas al pulsar; en <b>modo examen</b> respondes todo y corriges al final. El orden de las respuestas cambia al barajar. Tu progreso se guarda en este navegador.</p>
+  <div class="key"><span class="lbl">Nota como en el examen real</span>
+    <p><b>Cada 3 fallos restan 1 acierto</b> (cada fallo resta ⅓). Las preguntas en blanco no restan. Nota = (aciertos − fallos ÷ 3) ÷ total × 10.</p>
+    <p><b>¿Arriesgar o dejar en blanco?</b> Si dudas entre las 4 opciones, contestar al azar no te sube ni te baja la nota de media. Si puedes descartar al menos una opción, te compensa contestar.</p></div>
   <div class="bar" id="bar">
     <div class="stats" id="stats"></div>
     <div class="prog" id="prog"></div>
@@ -629,9 +632,12 @@ function renderBar(){
   ids.forEach(i=>{if(i in S.answers){ans++;if(revealed(i)){S.answers[i]===0?ok++:bad++}}});
   const scope=S.filter==="all"?"del test":"de "+T[S.filter];
   const show=S.mode==="instant"||S.graded;
-  const nota=n?(ok/n*10).toFixed(1).replace(".",","):"0";
+  const fx=x=>x.toFixed(2).replace(".",",");
+  const net=Math.max(0,ok-bad/3);
+  const nota=n?fx(net/n*10):"0";
+  const raw=n?fx(ok/n*10):"0";
   $("stats").innerHTML=show
-    ?`<span class="big">${nota}<span class="s-mut" style="font-size:1rem;font-weight:600"> / 10</span></span><span class="s-ok">${ok} aciertos</span><span class="s-bad">${bad} fallos</span><span class="s-mut">${n-ans} sin responder · ${n} preguntas ${scope}</span>`
+    ?`<span class="big">${nota}<span class="s-mut" style="font-size:1rem;font-weight:600"> / 10</span></span><span class="s-ok">${ok} aciertos</span><span class="s-bad">${bad} fallos (−${fx(bad/3)})</span><span class="s-mut">${n-ans} en blanco · ${n} preguntas ${scope} · sin penalizar: ${raw}</span>`
     :`<span class="big">${ans}<span class="s-mut" style="font-size:1rem;font-weight:600"> / ${n}</span></span><span class="s-mut">respondidas ${scope}. Pulsa «Corregir examen» al terminar.</span>`;
   $("prog").innerHTML=show
     ?`<i class="p-ok" style="width:${n?ok/n*100:0}%"></i><i class="p-bad" style="width:${n?bad/n*100:0}%"></i>`
